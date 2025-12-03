@@ -1,1 +1,13 @@
-<p>header works!</p>
+<mat-toolbar color="primary" class="app-toolbar">
+  <button mat-icon-button routerLink="/">
+    <mat-icon>movie</mat-icon>
+  </button>
+
+  <span class="brand">Movie Explorer</span>
+
+  <span class="spacer"></span>
+
+  <a mat-button routerLink="/">Home</a>
+  <a mat-button routerLink="/movies">Browse</a>
+  <a mat-button routerLink="/about" disabled>About</a>
+</mat-toolbar>

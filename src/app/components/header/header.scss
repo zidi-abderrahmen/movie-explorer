@@ -1,0 +1,24 @@
+.app-toolbar {
+  position: sticky;
+  top: 0;
+  z-index: 1000;
+}
+
+.brand {
+  font-weight: 600;
+  margin-left: .5rem;
+  letter-spacing: .5px;
+}
+
+.spacer {
+  flex: 1 1 auto;
+}
+
+a[mat-button] {
+  color: white;
+  text-decoration: none;
+
+  &:hover {
+    opacity: .9;
+  }
+}
