@@ -1,11 +1,14 @@
-import { Component, Input, OnInit } from '@angular/core';
-import { CommonModule } from '@angular/common';
-import { HttpClient, HttpClientModule } from '@angular/common/http';
-import { ActivatedRoute, RouterLink } from '@angular/router';
+import { Component, Input, OnInit, inject } from '@angular/core';
+import { CommonModule, isPlatformBrowser } from '@angular/common';
+import { PLATFORM_ID } from '@angular/core';
+import { HttpClient } from '@angular/common/http';
+import { ActivatedRoute } from '@angular/router';
 import { MatCardModule } from '@angular/material/card';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { MatIconModule } from '@angular/material/icon';
 import { MatButtonModule } from '@angular/material/button';
+import { catchError, finalize, timeout, of } from 'rxjs';
+import { ChangeDetectorRef } from '@angular/core';
 
 interface OmdbDetailResponse {
   Title: string;
@@ -13,10 +16,10 @@ interface OmdbDetailResponse {
   Rated: string;
   Released: string;
   Runtime: string;
-  Genre: string;        // "Action, Adventure"
+  Genre: string;
   Director: string;
   Writer: string;
-  Actors: string;       // "Actor1, Actor2"
+  Actors: string;
   Plot: string;
   Language: string;
   Country: string;
@@ -41,29 +44,28 @@ interface OmdbDetailResponse {
   standalone: true,
   imports: [
     CommonModule,
-    HttpClientModule,
     MatCardModule,
     MatProgressSpinnerModule,
     MatIconModule,
     MatButtonModule,
-    RouterLink
-],
+  ],
   templateUrl: './movie-detail.html',
-  styleUrl: './movie-detail.scss',
+  styleUrls: ['./movie-detail.scss'],
 })
-export class MovieDetail {
-  /** Optional: can be set via Input instead of route param */
+export class MovieDetail implements OnInit {
   @Input() imdbID?: string;
 
-  // IMPORTANT: insert your OMDB API key
-  private readonly apiKey = 'http://www.omdbapi.com/?i=tt3896198&apikey=1bdeadcf';
+  private readonly apiKey = '1bdeadcf'; // 🔑 your real key
   private readonly apiUrl = 'https://www.omdbapi.com/';
 
   loading = false;
   error = '';
   data?: OmdbDetailResponse;
 
-  constructor(private http: HttpClient, private route: ActivatedRoute) {}
+  private readonly http = inject(HttpClient);
+  private readonly route = inject(ActivatedRoute);
+  private readonly platformId = inject(PLATFORM_ID);
+  private readonly cdr = inject(ChangeDetectorRef);
 
   ngOnInit(): void {
     const routeId = this.route.snapshot.paramMap.get('id') ?? undefined;
@@ -72,29 +74,41 @@ export class MovieDetail {
       this.fetchDetails(this.imdbID);
     } else {
       this.error = 'No movie ID provided.';
+      this.cdr.detectChanges();
     }
   }
 
   private fetchDetails(id: string) {
+    if (!isPlatformBrowser(this.platformId)) return;
+
     this.loading = true;
     this.error = '';
     this.data = undefined;
+    this.cdr.detectChanges(); // show spinner
 
     const url = `${this.apiUrl}?apikey=${this.apiKey}&i=${encodeURIComponent(id)}&plot=full`;
-    this.http.get<OmdbDetailResponse>(url).subscribe({
-      next: (res) => {
-        this.loading = false;
-        if (res.Response === 'True') {
-          this.data = res;
-        } else {
-          this.error = res.Error ?? 'Movie not found.';
-        }
-      },
-      error: (err) => {
-        this.loading = false;
+    console.log('[MovieDetail] OMDb details URL:', url);
+
+    this.http.get<OmdbDetailResponse>(url).pipe(
+      timeout(12000),
+      catchError((err) => {
+        console.error('[MovieDetail] OMDb details error:', err);
         this.error = 'Failed to load movie details.';
-        console.error(err);
+        return of({ Response: 'False', Error: 'Network error' } as unknown as OmdbDetailResponse);
+      }),
+      finalize(() => {
+        this.loading = false;
+        this.cdr.detectChanges(); // ✅ stop spinner
+        console.log('[MovieDetail] finalize() loading ->', this.loading);
+      })
+    ).subscribe((res) => {
+      if (res.Response === 'True') {
+        this.data = res;
+      } else {
+        this.error = (res as any).Error ?? 'Movie not found.';
+        console.warn('[MovieDetail] OMDb responded False:', (res as any).Error);
       }
+      this.cdr.detectChanges(); // ✅ refresh UI
     });
   }
 

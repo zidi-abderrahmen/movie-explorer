@@ -1,22 +1,26 @@
-
-import { Injectable } from '@angular/core';
+import { Injectable, inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
-import { Observable } from 'rxjs';
+import { catchError, timeout, of } from 'rxjs';
 
-@Injectable({
-  providedIn: 'root'
-})
-export class Movie {
-  private apiUrl = 'https://www.omdbapi.com/';
-  private apiKey = 'http://www.omdbapi.com/?i=tt3896198&apikey=1bdeadcf';
+@Injectable({ providedIn: 'root' })
+export class MovieService {
+  private readonly http = inject(HttpClient);
+  private readonly apiUrl = 'https://www.omdbapi.com/';
+  private readonly apiKey = '1bdeadcf';
 
-  constructor(private http: HttpClient) {}
-
-  searchMovies(title: string): Observable<any> {
-    return this.http.get(`${this.apiUrl}?apikey=${this.apiKey}&s=${title}`);
+  searchMovies(title: string, page = 1) {
+    const url = `${this.apiUrl}?apikey=${this.apiKey}&s=${encodeURIComponent(title)}&page=${page}`;
+    return this.http.get(url).pipe(
+      timeout(12000),
+      catchError(err => of({ Response: 'False', Error: 'Network error' }))
+    );
   }
 
-  getMovieDetails(id: string): Observable<any> {
-    return this.http.get(`${this.apiUrl}?apikey=${this.apiKey}&i=${id}`);
+  getMovieDetails(id: string) {
+    const url = `${this.apiUrl}?apikey=${this.apiKey}&i=${encodeURIComponent(id)}&plot=full`;
+    return this.http.get(url).pipe(
+      timeout(12000),
+      catchError(err => of({ Response: 'False', Error: 'Network error' }))
+    );
   }
 }

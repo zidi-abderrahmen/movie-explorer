@@ -1,16 +1,17 @@
 import { Component } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Search } from '../search/search';
+import { MovieList } from '../movie-list/movie-list';
 
 @Component({
   selector: 'app-home',
   standalone: true,
-  imports: [CommonModule, Search],
+  imports: [CommonModule, Search, MovieList],
   templateUrl: './home.html',
-  styleUrl: './home.scss',
+  styleUrls: ['./home.scss'],
 })
 export class Home {
-  query = 'Batman'; // initial example query
+  query = '';
   onSearch(q: string) {
     this.query = q;
   }
