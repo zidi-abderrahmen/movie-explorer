@@ -1,3 +1,4 @@
+
 <div class="detail-wrapper">
   <a mat-stroked-button color="primary" routerLink="/">
     <mat-icon>arrow_back</mat-icon>
@@ -14,30 +15,31 @@
     <span>{{ error }}</span>
   </div>
 
-  <mat-card class="detail-card" *ngIf="!loading && !error && data">
+  <!-- Bind data to a local variable `d` when present -->
+  <mat-card class="detail-card" *ngIf="!loading && !error && data as d">
     <div class="poster">
-      <img [src]="posterSrc()" [alt]="data!.Title" />
+      <img [src]="posterSrc()" [alt]="d.Title" />
     </div>
 
     <div class="info">
       <h1 class="title">
-        {{ data!.Title }}
-        <small class="year">({{ data!.Year }})</small>
+        {{ d.Title }}
+        <small class="year">({{ d.Year }})</small>
       </h1>
 
       <p class="sub">
-        <span>{{ data!.Rated }}</span>
+        <span>{{ d.Rated }}</span>
         <span class="dot">•</span>
-        <span>{{ data!.Runtime }}</span>
+        <span>{{ d.Runtime }}</span>
         <span class="dot">•</span>
-        <span>{{ data!.Released }}</span>
+        <span>{{ d.Released }}</span>
       </p>
 
       <div class="chips">
         <span class="chip" *ngFor="let g of genres()">{{ g }}</span>
       </div>
 
-      <p class="plot">{{ data!.Plot }}</p>
+      <p class="plot">{{ d.Plot }}</p>
 
       <div class="section">
         <h3>Cast</h3>
@@ -49,22 +51,23 @@
       <div class="section">
         <h3>Details</h3>
         <div class="kv">
-          <span>Director</span><span>{{ data!.Director }}</span>
-          <span>Writer</span><span>{{ data!.Writer }}</span>
-          <span>Language</span><span>{{ data!.Language }}</span>
-          <span>Country</span><span>{{ data!.Country }}</span>
-          <span>Awards</span><span>{{ data!.Awards }}</span>
-          <span>IMDB</span><span>{{ data!.imdbRating }} ({{ data!.imdbVotes }} votes)</span>
-          <span>Metascore</span><span>{{ data!.Metascore }}</span>
-          <span>Box Office</span><span>{{ data!.BoxOffice || '—' }}</span>
-          <span>Production</span><span>{{ data!.Production || '—' }}</span>
+          <span>Director</span><span>{{ d.Director }}</span>
+          <span>Writer</span><span>{{ d.Writer }}</span>
+          <span>Language</span><span>{{ d.Language }}</span>
+          <span>Country</span><span>{{ d.Country }}</span>
+          <span>Awards</span><span>{{ d.Awards }}</span>
+          <span>IMDB</span><span>{{ d.imdbRating }} ({{ d.imdbVotes }} votes)</span>
+          <span>Metascore</span><span>{{ d.Metascore }}</span>
+          <span>Box Office</span><span>{{ d.BoxOffice || '—' }}</span>
+          <span>Production</span><span>{{ d.Production || '—' }}</span>
         </div>
       </div>
 
-      <div class="ratings section" *ngIf="data!.Ratings?.length">
+      <!-- Ratings may be undefined: keep optional chaining only on the array -->
+      <div class="ratings section" *ngIf="d.Ratings?.length">
         <h3>Ratings</h3>
         <ul class="list">
-          <li *ngFor="let r of data!.Ratings">
+          <li *ngFor="let r of d.Ratings">
             <strong>{{ r.Source }}:</strong> {{ r.Value }}
           </li>
         </ul>
