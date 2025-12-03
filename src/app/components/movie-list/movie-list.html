@@ -1,1 +1,44 @@
-<p>movie-list works!</p>
+<div class="list-wrapper">
+  <div class="status" *ngIf="loading">
+    <mat-progress-spinner mode="indeterminate" diameter="40"></mat-progress-spinner>
+    <span>Loading movies…</span>
+  </div>
+
+  <div class="status error" *ngIf="!loading && error">
+    <mat-icon color="warn">error</mat-icon>
+    <span>{{ error }}</span>
+  </div>
+
+  <div class="status" *ngIf="!loading && !error && !movies.length && query">
+    <mat-icon>info</mat-icon>
+    <span>No movies found for "{{ query }}".</span>
+  </div>
+
+  <div class="grid" *ngIf="!loading && !error && movies.length">
+    <mat-card class="movie-card" *ngFor="let m of movies" [routerLink]="['/movie', m.imdbID]">
+      <img mat-card-image [src]="posterSrc(m)" [alt]="m.Title" />
+
+      <mat-card-content>
+        <h3 class="title">{{ m.Title }}</h3>
+        <p class="meta">
+          <span>{{ m.Year }}</span>
+          <span class="dot">•</span>
+          <span class="type">{{ m.Type | titlecase }}</span>
+        </p>
+      </mat-card-content>
+
+      <mat-card-actions align="end">
+        <button mat-stroked-button color="primary">Details</button>
+      </mat-card-actions>
+    </mat-card>
+  </div>
+
+  <mat-paginator
+    *ngIf="!loading && !error && totalResults > pageSize"
+    [length]="totalResults"
+    [pageIndex]="currentPage - 1"
+    [pageSize]="pageSize"
+    [pageSizeOptions]="[10]"
+    (page)="onPage($event)">
+  </mat-paginator>
+</div>

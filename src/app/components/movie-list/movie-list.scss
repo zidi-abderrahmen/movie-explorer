@@ -1,0 +1,61 @@
+.list-wrapper {
+  padding: 1rem;
+}
+
+.status {
+  display: flex;
+  align-items: center;
+  gap: .75rem;
+  padding: 2rem 0;
+  color: #555;
+
+  &.error {
+    color: #b00020;
+  }
+}
+
+.grid {
+  display: grid;
+  gap: 1rem;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+}
+
+.movie-card {
+  cursor: pointer;
+  transition: transform .12s ease, box-shadow .12s ease;
+
+  &:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 18px rgba(0,0,0,.15);
+  }
+
+  img {
+    height: 320px;
+    object-fit: cover;
+    background: #eee;
+  }
+
+  .title {
+    margin: .5rem 0 .25rem;
+    font-weight: 600;
+  }
+
+  .meta {
+    display: flex;
+    align-items: center;
+    gap: .5rem;
+    color: #777;
+
+    .dot {
+      opacity: .6;
+    }
+
+    .type {
+      text-transform: capitalize;
+    }
+  }
+}
+
+mat-paginator {
+  margin-top: 1rem;
+}
